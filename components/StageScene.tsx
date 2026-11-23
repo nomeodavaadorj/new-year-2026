@@ -254,7 +254,7 @@ export default function StageScene({
           className="absolute rounded-lg cursor-zoom-in transition-all duration-300 hover:scale-[1.03] hover:shadow-[0_0_40px_rgba(226,184,101,0.7)] p-1.5"
           style={{
             left: "32.2%",
-            top: "21%",
+            top: "18%",
             width: "34.8%",
             height: "32%",
             zIndex: 25,

@@ -15,8 +15,29 @@ const pinyonScript = Pinyon_Script({
 });
 
 export const metadata: Metadata = {
-  title: "NUIT ROUGE • The Grand Gala 2026",
-  description: "An exclusive evening of glamour, theater, and celebration. Counting down to Nuit Rouge.",
+  title: "NUIT ROUGE • UA New Year Party 2026",
+  description: "Glamour, music, and good company—see you on the red carpet!",
+
+  openGraph: {
+    title: "NUIT ROUGE • UA New Year Party 2026",
+    description: "Glamour, music, and good company—see you on the red carpet!",
+    type: "website",
+    images: [
+      {
+        url: "/content/logo.jpeg",
+        width: 1200,
+        height: 630,
+        alt: "",
+      },
+    ],
+  },
+
+  twitter: {
+    card: "summary_large_image",
+    title: "NUIT ROUGE • UA New Year Party 2026",
+    description: "Glamour, music, and good company—see you on the red carpet!",
+    images: ["/content/logo.png"],
+  },
 };
 
 export const viewport: Viewport = {
