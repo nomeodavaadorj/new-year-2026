@@ -80,8 +80,7 @@ export default function TeaserModal({
                 ✦ The Concept
               </span>
               <p className="font-sans-clean leading-relaxed text-xs opacity-90">
-                Энэ шинэ жилийн үдэш бид Hollywood-ийн гялалзсан ертөнцийг өөрсдийн тайзнаа авчирч, нэгэн дээвэр дор цуглах гэж байна.
-                Улаан хивс, гэрэл цацруулсан тайз, тансаг үдэшлэг, NUIT ROUGE...
+                Nuit Rouge ("Red Night" in French) шинэ жилийн үдэш бид Hollywood-н гялалзсан ертөнцийг өөрсдийн тайзнаа авчирч, нэгэн дээвэр дор цуглах гэж байна.
               </p>
             </div>
 

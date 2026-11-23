@@ -17,7 +17,9 @@ const pinyonScript = Pinyon_Script({
 export const metadata: Metadata = {
   title: "NUIT ROUGE • UA New Year Party 2026",
   description: "Glamour, music, and good company—see you on the red carpet!",
-
+  icons: {
+    icon: "/content/logo.png",
+  },
   openGraph: {
     title: "NUIT ROUGE • UA New Year Party 2026",
     description: "Glamour, music, and good company—see you on the red carpet!",
