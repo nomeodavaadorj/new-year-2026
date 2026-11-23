@@ -16,29 +16,25 @@ const pinyonScript = Pinyon_Script({
 
 export const metadata: Metadata = {
   title: "NUIT ROUGE • UA New Year Party 2026",
-  description: "Glamour, music, and good company—see you on the red carpet!",
-  icons: {
-    icon: "/content/logo.png",
-  },
+  description: "Glamour, music, and good company, see you on the red carpet!",
   openGraph: {
     title: "NUIT ROUGE • UA New Year Party 2026",
-    description: "Glamour, music, and good company—see you on the red carpet!",
+    description: "Glamour, music, and good company, see you on the red carpet!",
     type: "website",
     images: [
       {
-        url: "/content/logo.jpeg",
+        url: "/logo.jpeg", // Place a copy at new-year-2026/public/logo.jpeg for link preview cards
         width: 1200,
         height: 630,
-        alt: "",
+        alt: "Nuit Rouge New Year Party 2026",
       },
     ],
   },
-
   twitter: {
     card: "summary_large_image",
     title: "NUIT ROUGE • UA New Year Party 2026",
-    description: "Glamour, music, and good company—see you on the red carpet!",
-    images: ["/content/logo.png"],
+    description: "Glamour, music, and good company, see you on the red carpet!",
+    images: ["/logo.jpeg"],
   },
 };
 
