@@ -18,10 +18,9 @@ interface LockedHotspotProps {
   left: number; // % of the stage
   top: number; // % of the stage
   compact?: boolean;
-  onClick: (item: SecretItemData) => void;
 }
 
-function LockedHotspot({ item, left, top, compact = false, onClick }: LockedHotspotProps) {
+function LockedHotspot({ item, left, top, compact = false }: LockedHotspotProps) {
   const tooltipAlign =
     left > 70 ? "right-0" : left < 20 ? "left-0" : "left-1/2 -translate-x-1/2";
 
@@ -29,10 +28,8 @@ function LockedHotspot({ item, left, top, compact = false, onClick }: LockedHots
   const iconSize = compact ? 13 : 16;
 
   return (
-    <button
-      type="button"
-      onClick={() => onClick(item)}
-      className="absolute group cursor-pointer"
+    <div
+      className="absolute group pointer-events-auto"
       style={{
         left: `${left}%`,
         top: `${top}%`,
@@ -71,7 +68,7 @@ function LockedHotspot({ item, left, top, compact = false, onClick }: LockedHots
           Coming Soon
         </span>
       </span>
-    </button>
+    </div>
   );
 }
 
@@ -176,7 +173,7 @@ export default function StageScene({
     menuDrinks: {
       id: "menuDrinks",
       badgeNumber: "4",
-      title: "Menu & Drinks",
+      title: "Party Agenda",
       subtitle: "Champagne Bar & Hors d'œuvres",
       isLocked: true,
       // unlockDate: "December 18, 2026",
@@ -196,7 +193,6 @@ export default function StageScene({
         "Celebrity DJ lineup and guest song requests will open in Act II.",
     },
   };
-
 
   const desktopLocks: { item: SecretItemData; left: number; top: number }[] = [
     { item: features.voteNow, left: 23, top: 54 }, // Oscar statue
@@ -242,14 +238,13 @@ export default function StageScene({
           className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none select-none"
         />
 
-        {/* LOCKED FEATURES — under the dark cover, revealed only by the spotlight */}
+        {/* LOCKED FEATURES — visible, hoverable, non-clickable */}
         {desktopLocks.map(({ item, left, top }) => (
           <LockedHotspot
             key={`desktop-lock-${item.id}`}
             item={item}
             left={left}
             top={top}
-            onClick={onItemClick}
           />
         ))}
 
@@ -302,7 +297,7 @@ export default function StageScene({
           className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none select-none"
         />
 
-        {/* LOCKED FEATURES (mobile) — under the dark cover */}
+        {/* LOCKED FEATURES (mobile) — visible, non-clickable */}
         {mobileLocks.map(({ item, left, top }) => (
           <LockedHotspot
             key={`mobile-lock-${item.id}`}
@@ -310,7 +305,6 @@ export default function StageScene({
             left={left}
             top={top}
             compact
-            onClick={onItemClick}
           />
         ))}
 
@@ -342,8 +336,7 @@ export default function StageScene({
         </button>
       </div>
 
-
-      {/* 4. CINEMATIC ZOOMED-IN BILLBOARD (BIG ON THE CENTER)     */}
+      {/* 4. CINEMATIC ZOOMED-IN BILLBOARD (BIG ON THE CENTER) */}
       {isBillboardZoomed && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-lg animate-fadeIn cursor-zoom-out"
@@ -353,7 +346,6 @@ export default function StageScene({
             className="relative w-full max-w-2xl rounded-3xl p-6 sm:p-10 bg-gradient-to-b from-[#24050d] via-[#120206] to-[#080103] border-3 border-[#e2b865] shadow-[0_0_80px_rgba(226,184,101,0.5),0_30px_90px_rgba(0,0,0,0.98)] cursor-default text-center animate-scaleUp overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-
             {/* Close / Zoom Out Button */}
             <button
               onClick={() => setIsBillboardZoomed(false)}
@@ -448,17 +440,9 @@ export default function StageScene({
 
             {/* Event Details & Action Buttons */}
             <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-cinzel text-[#e2b865] mb-4">
-
               <span className="opacity-40">•</span>
               <span className="tracking-wider">28 DECEMBER 2026, 17:00</span>
               <span className="opacity-40">•</span>
-              {/* <button
-                onClick={onOpenVenueMap}
-                className="px-4 py-2 rounded-full border border-[#e2b865] bg-gradient-to-r from-[#e2b865] to-[#a8802f] text-[#0c0106] font-cinzel font-bold text-xs tracking-widest hover:scale-105 transition-transform cursor-pointer shadow-md flex items-center gap-1.5"
-              >
-                <span>📍</span>
-                <span>OPEN VENUE MAP</span>
-              </button> */}
             </div>
           </div>
         </div>

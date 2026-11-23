@@ -285,10 +285,10 @@ export default function CountdownBillboard({
                     <h2
                         style={{
                             margin: 0,
-                            fontFamily: "'Edwardian Script ITC', 'Snell Roundhand', 'Palace Script MT', 'Kunstler Script', 'Pinyon Script', cursive",
+                            fontFamily: "var(--font-script), 'Edwardian Script ITC', 'Snell Roundhand', cursive",
                             fontSize: u(16, 26),
                             lineHeight: 1.2,
-                            fontWeight: 600,
+                            fontWeight: 400,
                             letterSpacing: "0.02em",
                             textTransform: "none",
                             whiteSpace: "nowrap",
