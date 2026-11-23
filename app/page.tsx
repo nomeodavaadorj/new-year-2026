@@ -1,69 +1,109 @@
-import Image from "next/image";
+"use client";
+
+import React, { useState, useRef } from "react";
+import TheaterCurtains from "@/components/TheaterCurtains";
+import InteractiveSpotlight from "@/components/InteractiveSpotlight";
+import StageScene from "@/components/StageScene";
+import { SecretItemData } from "@/components/SecretFeatureSpot";
+import TeaserModal from "@/components/TeaserModal";
+import VenueMapModal from "@/components/VenueMapModal";
+import TopNav from "@/components/TopNav";
+import MobileBottomNav from "@/components/MobileBottomNav";
 
 export default function Home() {
+  const [curtainsOpen, setCurtainsOpen] = useState(false);
+  const [guestName, setGuestName] = useState("Our guest of honour");
+  const [isFirstReleaseMode, setIsFirstReleaseMode] = useState(true);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+
+  // Modal states
+  const [selectedItem, setSelectedItem] = useState<SecretItemData | null>(null);
+  const [isVenueMapOpen, setIsVenueMapOpen] = useState(false);
+  const [isNotificationOpen, setIsNotificationOpen] = useState(false);
+  const [mobileTab, setMobileTab] = useState("home");
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <div className="relative w-screen h-screen bg-[#0c0106] text-[#f5ead6] flex flex-col justify-between overflow-hidden select-none">
+      <TheaterCurtains
+        isOpen={curtainsOpen}
+        onOpen={(name) => {
+          setCurtainsOpen(true);
+          setGuestName(name);
+        }}
+        onClose={() => setCurtainsOpen(false)}
+      />
+
+      <main
+        ref={stageRef}
+        className="relative w-full h-screen overflow-hidden flex items-center justify-center cursor-default"
+      >
+        <InteractiveSpotlight stageRef={stageRef} />
+
+        {/* FULL SCREEN STAGE SCENE WITH TAP-TO-ZOOM BILLBOARD */}
+        <StageScene
+          isFirstReleaseMode={isFirstReleaseMode}
+          onItemClick={(item) => setSelectedItem(item)}
+          onOpenVenueMap={() => setIsVenueMapOpen(true)}
+          guestName={guestName}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
       </main>
+
+
+      {/* INTERACTIVE MODALS */}
+
+      {/* Secret Teaser / Feature Details Modal */}
+      <TeaserModal
+        item={selectedItem}
+        onClose={() => setSelectedItem(null)}
+        isFirstReleaseMode={isFirstReleaseMode}
+      />
+
+      {/* Venue Map Blueprint Modal */}
+      <VenueMapModal
+        isOpen={isVenueMapOpen}
+        onClose={() => setIsVenueMapOpen(false)}
+      />
+
+      {/* General Notification / Gala Bulletin Modal */}
+      {isNotificationOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fadeIn">
+          <div className="absolute inset-0" onClick={() => setIsNotificationOpen(false)} />
+          <div className="relative z-10 w-full max-w-md rounded-2xl bg-gradient-to-b from-[#1e0309] to-[#0c0106] border-2 border-[#e2b865] shadow-[0_0_60px_rgba(226,184,101,0.4)] p-6 text-center">
+            <button
+              onClick={() => setIsNotificationOpen(false)}
+              className="absolute top-4 right-4 text-[#e2b865] hover:text-white"
+            >
+              ✕
+            </button>
+            <div className="w-12 h-12 rounded-full bg-[#e2b865]/20 border border-[#e2b865] flex items-center justify-center mx-auto mb-3">
+              <span className="text-xl">🔔</span>
+            </div>
+            <h3 className="text-xl font-cinzel font-bold gold-text-gradient mb-2 uppercase">
+              Gala Bulletins
+            </h3>
+            <p className="text-xs text-[#e2b865]/80 font-playfair italic mb-4">
+              Nuit Rouge Official Announcements
+            </p>
+            <div className="p-3 rounded-lg bg-black/50 border border-[#e2b865]/30 text-left text-xs space-y-2 text-[#f5ead6]">
+              <div className="border-b border-[#e2b865]/20 pb-2">
+                <span className="text-[#ffe2a0] font-bold block">✦ Phase 1 Inauguration</span>
+              </div>
+              <div>
+                <span className="text-[#ffe2a0] font-bold block">✦ Curtains Experience</span>
+                <span className="text-[11px] opacity-80">
+                  You can close or re-open the velvet curtains anytime using the top bar controls.
+                </span>
+              </div>
+            </div>
+            <button
+              onClick={() => setIsNotificationOpen(false)}
+              className="mt-5 px-6 py-2 rounded-full bg-gradient-to-r from-[#e2b865] to-[#a8802f] text-[#0c0106] font-cinzel font-bold text-xs tracking-wider"
+            >
+              CLOSE
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
