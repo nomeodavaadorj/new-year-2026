@@ -143,11 +143,11 @@ export default function StageScene({
       badgeNumber: "1",
       title: "Vote Now",
       subtitle: "The Red Carpet Awards Gala",
-      isLocked: true,
-      // unlockDate: "December 15, 2026",
+      isLocked: false,
+      unlockDate: "Now Available",
       iconType: "statue",
       teaserDescription:
-        "This attraction is strictly confidential and sealed for the premiere! Unveiling in Act II.",
+        "Browse the official Red Carpet Award nominations and cast your single employee ballot via Outlook Forms.",
     },
     vipPass: {
       id: "vipPass",
@@ -185,29 +185,25 @@ export default function StageScene({
       id: "partyPlaylist",
       badgeNumber: "6",
       title: "Party Playlist",
-      subtitle: "Grand Ballroom DJ Setlist",
-      isLocked: true,
-      // unlockDate: "December 22, 2026",
+      subtitle: "DJ Setlist",
+      isLocked: false,
+      unlockDate: "Now Available",
       iconType: "music",
       teaserDescription:
-        "Celebrity DJ lineup and guest song requests will open in Act II.",
+        "Search and suggest songs for the party playlist and vote W (Win) or L (Lose) on tracks picked by your colleagues.",
     },
   };
 
   const desktopLocks: { item: SecretItemData; left: number; top: number }[] = [
-    { item: features.voteNow, left: 23, top: 54 }, // Oscar statue
-    { item: features.secretSanta, left: 68, top: 65 }, // guess: red carpet
-    { item: features.vipPass, left: 62, top: 88 }, // envelope on the table
-    { item: features.menuDrinks, left: 81, top: 52 }, // champagne tower
-    { item: features.partyPlaylist, left: 92, top: 66 }, // gramophone
+    { item: features.secretSanta, left: 68, top: 65 },
+    { item: features.vipPass, left: 62, top: 88 },
+    { item: features.menuDrinks, left: 81, top: 52 },
   ];
 
   const mobileLocks: { item: SecretItemData; left: number; top: number }[] = [
-    { item: features.voteNow, left: 10, top: 50 },
     { item: features.secretSanta, left: 84, top: 78 },
     { item: features.vipPass, left: 52, top: 84 },
     { item: features.menuDrinks, left: 88, top: 48 },
-    { item: features.partyPlaylist, left: 72, top: 74 },
   ];
 
   // Debug helper: logs the clicked spot as percentages
@@ -221,17 +217,13 @@ export default function StageScene({
 
   return (
     <div className="relative w-full h-full min-h-screen flex items-center justify-center select-none overflow-hidden bg-[#0c0106]">
-      {/* ======================================================== */}
-      {/* FULL-SCREEN DESKTOP STAGE SCENE (Edge-to-edge 100vw/100vh) */}
-      {/* ======================================================== */}
+
       <div
         className="hidden md:flex relative w-full h-screen items-center justify-center overflow-hidden"
         onClick={handleDebugClick}
       >
-        {/* Full Screen Image Backdrop */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/assets/stage_clean_master.jpg"
+          src="/assets/bg001.jpeg"
           alt="Nuit Rouge Stage Desktop Master"
           draggable={false}
           onDragStart={(e) => e.preventDefault()}
@@ -254,7 +246,7 @@ export default function StageScene({
           className="absolute rounded-lg cursor-zoom-in transition-all duration-300 hover:scale-[1.03] hover:shadow-[0_0_40px_rgba(226,184,101,0.7)] p-1.5"
           style={{
             left: "32.2%",
-            top: "18%",
+            top: "20%",
             width: "34.8%",
             height: "32%",
             zIndex: 25,
@@ -270,7 +262,7 @@ export default function StageScene({
         <div
           onClick={() => onItemClick(features.dressCode)}
           className="absolute cursor-pointer group"
-          style={{ left: "10%", top: "64%", width: "12%", height: "20%", zIndex: 25 }}
+          style={{ left: "10%", top: "88%", width: "12%", height: "20%", zIndex: 25 }}
           title="Click to view Dress Code & Party Concept"
         >
           {/* Soft hover glow halo */}
@@ -286,11 +278,47 @@ export default function StageScene({
             </div>
           </div>
         </div>
+
+        {/* 3. AVAILABLE FEATURE: VOTE NOW ON THE OSCAR STATUE — z-[25] above dark overlay */}
+        <div
+          onClick={() => onItemClick(features.voteNow)}
+          className="absolute cursor-pointer group"
+          style={{ left: "18%", top: "50%", width: "10%", height: "34%", zIndex: 25 }}
+          title="Click to view Nominations & Vote Now"
+        >
+          <div className="absolute inset-0 rounded-full bg-[#e2b865]/0 filter blur-xl group-hover:bg-[#e2b865]/25 transition-colors pointer-events-none" />
+          <div className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap" style={{ zIndex: 30 }}>
+            <div className="px-3 py-1 rounded-full border-2 border-[#e2b865] bg-gradient-to-r from-[#200409]/95 via-[#3d0812]/95 to-[#200409]/95 text-[#ffe2a0] shadow-[0_0_20px_rgba(226,184,101,0.6)] flex items-center gap-1.5 transition-transform group-hover:scale-105">
+              <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
+              <span className="text-[9px] font-cinzel font-black tracking-widest uppercase">
+                ✦ VOTE NOW ✦
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* 4. AVAILABLE FEATURE: PARTY PLAYLIST ON GRAMOPHONE & DJ DECK — z-[25] above dark overlay */}
+        <div
+          onClick={() => onItemClick(features.partyPlaylist)}
+          className="absolute cursor-pointer group"
+          style={{ left: "84%", top: "50%", width: "13%", height: "27%", zIndex: 25 }}
+          title="Click to open Party Playlist & Vote W / L"
+        >
+          <div className="absolute inset-0 rounded-full bg-[#e2b865]/0 filter blur-xl group-hover:bg-[#e2b865]/25 transition-colors pointer-events-none" />
+          <div className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap" style={{ zIndex: 30 }}>
+            <div className="px-3 py-1 rounded-full border-2 border-[#e2b865] bg-gradient-to-r from-[#200409]/95 via-[#3d0812]/95 to-[#200409]/95 text-[#ffe2a0] shadow-[0_0_20px_rgba(226,184,101,0.6)] flex items-center gap-1.5 transition-transform group-hover:scale-105">
+              <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
+              <span className="text-[9px] font-cinzel font-black tracking-widest uppercase">
+                ✦ PARTY PLAYLIST ✦
+              </span>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div className="md:hidden relative w-full h-screen overflow-hidden flex items-center justify-center">
         <img
-          src="/assets/mobile_stage_cropped.jpg"
+          src="/assets/bgmobile.jpg"
           alt="Nuit Rouge Mobile Stage Clean"
           draggable={false}
           onDragStart={(e) => e.preventDefault()}
@@ -314,7 +342,7 @@ export default function StageScene({
           className="absolute rounded-lg cursor-zoom-in active:scale-95 transition-transform"
           style={{
             left: "12%",
-            top: "17.4%",
+            top: "10.2%",
             width: "76%",
             height: "24%",
             zIndex: 25,
@@ -328,10 +356,35 @@ export default function StageScene({
         <button
           onClick={() => onItemClick(features.dressCode)}
           className="absolute cursor-pointer"
-          style={{ left: "10%", top: "66%", width: "24%", height: "22%", zIndex: 25 }}
+          style={{ left: "8%", top: "74%", width: "24%", height: "22%", zIndex: 25 }}
         >
           <span className="px-2.5 py-1 rounded-full bg-gradient-to-r from-[#200409] to-[#3d0812] border-2 border-[#e2b865] text-[8px] text-[#ffe2a0] font-cinzel font-black block mx-auto text-center shadow-[0_0_15px_rgba(226,184,101,0.6)]">
             ✦ DRESS CODE ✦
+          </span>
+        </button>
+
+        {/* 3. MOBILE VOTE NOW ON THE OSCAR STATUE — z-[25] above dark overlay */}
+        <button
+          onClick={() => onItemClick(features.voteNow)}
+          className="absolute cursor-pointer flex items-start justify-center"
+          style={{ left: "5%", top: "56%", width: "20%", height: "22%", zIndex: 25 }}
+        >
+          <span className="-mt-2 px-2 py-1 rounded-full bg-gradient-to-r from-[#200409] to-[#3d0812] border-2 border-[#e2b865] text-[8px] text-[#ffe2a0] font-cinzel font-black whitespace-nowrap shadow-[0_0_15px_rgba(226,184,101,0.6)]">
+            ✦ VOTE NOW ✦
+          </span>
+        </button>
+
+        {/* 4. MOBILE PARTY PLAYLIST — z-[25] above dark overlay */}
+        <button
+          onClick={() => onItemClick(features.partyPlaylist)}
+          className="absolute cursor-pointer flex flex-col items-center justify-center gap-1"
+          style={{ left: "63%", top: "82%", width: "30%", height: "13%", zIndex: 25 }}
+        >
+          <span className="w-8 h-8 rounded-full bg-[#1a0409]/90 border border-[#e2b865] text-[#ffe2a0] flex items-center justify-center text-sm shadow-[0_0_16px_rgba(226,184,101,0.65)]">
+            ♫
+          </span>
+          <span className="px-2.5 py-1 rounded-full bg-gradient-to-r from-[#200409] to-[#3d0812] border-2 border-[#e2b865] text-[8px] text-[#ffe2a0] font-cinzel font-black whitespace-nowrap shadow-[0_0_15px_rgba(226,184,101,0.6)]">
+            ✦ PLAYLIST ✦
           </span>
         </button>
       </div>

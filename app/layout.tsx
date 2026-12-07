@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "/logo.jpeg", // Place a copy at new-year-2026/public/logo.jpeg for link preview cards
+        url: "/logo.jpeg", 
         width: 1200,
         height: 630,
         alt: "Nuit Rouge New Year Party 2026",

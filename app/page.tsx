@@ -7,8 +7,8 @@ import StageScene from "@/components/StageScene";
 import { SecretItemData } from "@/components/SecretFeatureSpot";
 import TeaserModal from "@/components/TeaserModal";
 import VenueMapModal from "@/components/VenueMapModal";
-import TopNav from "@/components/TopNav";
-import MobileBottomNav from "@/components/MobileBottomNav";
+import VoteNowModal from "@/components/VoteNowModal";
+import PartyPlaylistModal from "@/components/PartyPlaylistModal";
 
 export default function Home() {
   const [curtainsOpen, setCurtainsOpen] = useState(false);
@@ -53,9 +53,28 @@ export default function Home() {
 
       {/* Secret Teaser / Feature Details Modal */}
       <TeaserModal
-        item={selectedItem}
+        item={
+          selectedItem &&
+          selectedItem.id !== "voteNow" &&
+          selectedItem.id !== "partyPlaylist"
+            ? selectedItem
+            : null
+        }
         onClose={() => setSelectedItem(null)}
         isFirstReleaseMode={isFirstReleaseMode}
+      />
+
+      {/* Vote Now Nominations & Outlook Forms Modal */}
+      <VoteNowModal
+        isOpen={selectedItem?.id === "voteNow"}
+        onClose={() => setSelectedItem(null)}
+      />
+
+      {/* Party Playlist (Instagram Music Search + W/L Voting) Modal */}
+      <PartyPlaylistModal
+        isOpen={selectedItem?.id === "partyPlaylist"}
+        onClose={() => setSelectedItem(null)}
+        guestName={guestName}
       />
 
       {/* Venue Map Blueprint Modal */}
