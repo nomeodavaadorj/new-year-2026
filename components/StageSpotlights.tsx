@@ -36,9 +36,22 @@ export default function StageSpotlights() {
       {/* Center Stage Downward Halo on Billboard */}
       <div className="absolute top-[12%] left-1/2 -translate-x-1/2 w-[700px] h-[500px] rounded-full bg-gradient-to-b from-[#ffdf88]/15 via-[#c78623]/8 to-transparent filter blur-3xl" />
 
-      {/* Floor Spotlight Glows (Left & Right of Red Carpet) */}
+      {/* Floor Spotlight Glow (Left of Red Carpet) */}
       <div className="absolute bottom-28 left-[18%] w-40 h-40 rounded-full bg-[#ffea9f]/20 filter blur-2xl" />
-      <div className="absolute bottom-32 right-[20%] w-40 h-40 rounded-full bg-[#ffea9f]/15 filter blur-2xl" />
+
+      {/* SECRET SANTA SPOTLIGHT
+          Anchored to the Secret Santa hotspot center in StageScene:
+          mobile 84% / 78%, desktop (md+) 68% / 65%.
+          Beam drops from the ceiling, pool of light lands on the spot. */}
+      <div
+        className="absolute top-0 left-[84%] md:left-[68%] -translate-x-1/2 w-28 md:w-36 h-[78%] md:h-[65%] opacity-40 spotlight-beam"
+        style={{
+          clipPath: "polygon(42% 0, 58% 0, 100% 100%, 0 100%)",
+          background:
+            "linear-gradient(180deg, rgba(255, 238, 195, 0.55) 0%, rgba(220, 160, 60, 0.18) 55%, rgba(255, 234, 159, 0.28) 100%)",
+        }}
+      />
+      <div className="absolute top-[78%] md:top-[65%] left-[84%] md:left-[68%] -translate-x-1/2 -translate-y-1/2 w-36 h-36 md:w-52 md:h-52 rounded-full bg-[#ffea9f]/25 filter blur-2xl" />
 
       {/* Floating Golden Dust / Confetti Motes */}
       {particles.map((p) => (

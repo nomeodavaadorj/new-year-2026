@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import {
   addSongToPlaylist,
   getPlaylist,
+  PlaylistSort,
   VoteChoice,
   voteOnSong,
 } from "@/lib/playlistStore";
@@ -11,10 +12,15 @@ export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const voterId = searchParams.get("voterId");
+    const sortParam = searchParams.get("sort");
+    const sort: PlaylistSort = sortParam === "recent" ? "recent" : "top";
+    const rawLimit = Number(searchParams.get("limit") || "0");
+    const limit = Number.isFinite(rawLimit) && rawLimit > 0 ? Math.floor(rawLimit) : undefined;
 
-    const songs = await getPlaylist(voterId);
+    const songs = await getPlaylist(voterId, { sort, limit });
     return NextResponse.json({
       songs,
+      sort,
       storage: isSupabaseConfigured() ? "supabase" : "local",
     });
   } catch (err) {
@@ -71,13 +77,14 @@ export async function PATCH(request: NextRequest) {
       );
     }
 
-    const songs = await voteOnSong(songId, voterId, choice);
-    if (!songs) {
+    const result = await voteOnSong(songId, voterId, choice);
+    if (!result) {
       return NextResponse.json({ error: "Song not found." }, { status: 404 });
     }
 
     return NextResponse.json({
-      songs,
+      songs: result.songs,
+      removedSong: result.removedSong,
       storage: isSupabaseConfigured() ? "supabase" : "local",
     });
   } catch (err) {

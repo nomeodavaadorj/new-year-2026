@@ -27,6 +27,27 @@ create index if not exists idx_playlist_votes_song_id
 alter table public.playlist_songs enable row level security;
 alter table public.playlist_votes enable row level security;
 
+create or replace view public.playlist_top_songs as
+select
+  s.id,
+  s.external_id,
+  s.title,
+  s.artist,
+  s.album,
+  s.artwork_url,
+  s.preview_url,
+  s.duration_ms,
+  s.added_by,
+  s.created_at,
+  count(*) filter (where v.vote = 'W')::integer as wins,
+  count(*) filter (where v.vote = 'L')::integer as losses,
+  (count(*) filter (where v.vote = 'W') - count(*) filter (where v.vote = 'L'))::integer as score
+from public.playlist_songs s
+left join public.playlist_votes v on v.song_id = s.id
+group by s.id
+having count(*) filter (where v.vote = 'L') < 15
+order by score desc, wins desc, s.created_at desc;
+
 insert into public.playlist_songs (id, external_id, title, artist, album, duration_ms, added_by)
 values
   ('seed-blinding-lights', 'seed-blinding-lights', 'Blinding Lights', 'The Weeknd', 'After Hours', 200000, 'Party Host'),

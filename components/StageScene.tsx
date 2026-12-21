@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { SecretItemData } from "./SecretFeatureSpot";
 import CountdownBillboard from "./CountdownBillboard";
+import SecretSantaModal from "./SecretSantaModal";
 
 interface StageSceneProps {
   isFirstReleaseMode: boolean;
@@ -64,11 +65,78 @@ function LockedHotspot({ item, left, top, compact = false }: LockedHotspotProps)
           {item.title}
         </span>
         <span className="block text-[9px] font-cinzel tracking-wider text-[#e2b865]">
-          {/* Opens {item.unlockDate} */}
           Coming Soon
         </span>
       </span>
     </div>
+  );
+}
+
+interface EnvelopeVipButtonProps {
+  onClick: () => void;
+  compact?: boolean;
+}
+
+function EnvelopeVipButton({ onClick, compact = false }: EnvelopeVipButtonProps) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label="Open VIP Pass Invitation"
+      title="Open VIP Pass Invitation"
+      className="group relative flex flex-col items-center cursor-pointer select-none focus:outline-none"
+    >
+      {/* Ambient gold glow */}
+      <span className="pointer-events-none absolute -inset-2 rounded-xl bg-[#e2b865]/20 blur-md opacity-70 transition-opacity duration-300 group-hover:opacity-100" />
+
+      {/* Envelope body */}
+      <span
+        className={`relative block overflow-hidden rounded-md border-2 border-[#e2b865] bg-gradient-to-b from-[#4a0b19] via-[#2b050e] to-[#170207] shadow-[0_6px_22px_rgba(0,0,0,0.85),0_0_16px_rgba(226,184,101,0.45)] transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-105 group-active:scale-95 ${compact ? "w-14 h-9" : "w-20 h-13"
+          }`}
+      >
+        {/* Inner V-fold lines */}
+        <svg
+          viewBox="0 0 100 65"
+          className="h-full w-full"
+          preserveAspectRatio="none"
+        >
+          {/* Left & right pocket folds */}
+          <polygon points="0,65 44,28 0,4" fill="#3a0814" stroke="#e2b865" strokeWidth="1.5" strokeOpacity="0.55" />
+          <polygon points="100,65 56,28 100,4" fill="#3a0814" stroke="#e2b865" strokeWidth="1.5" strokeOpacity="0.55" />
+          {/* Bottom pocket */}
+          <polygon points="0,65 50,24 100,65" fill="#24040c" stroke="#e2b865" strokeWidth="1.5" strokeOpacity="0.7" />
+        </svg>
+
+        {/* Animated top envelope flap */}
+        <span
+          className="pointer-events-none absolute inset-x-0 top-0 h-[56%] origin-top transition-transform duration-300 ease-out group-hover:[transform:rotateX(160deg)]"
+          style={{ transformStyle: "preserve-3d" }}
+        >
+          <svg
+            viewBox="0 0 100 40"
+            className="h-full w-full"
+            preserveAspectRatio="none"
+          >
+            <polygon
+              points="0,0 100,0 50,38"
+              fill="#5d1022"
+              stroke="#e2b865"
+              strokeWidth="2"
+            />
+          </svg>
+        </span>
+
+        {/* Gold wax seal */}
+        <span className="absolute left-1/2 top-[54%] z-10 flex h-5 w-5 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[#fff0ba] bg-gradient-to-br from-[#ffe2a0] via-[#d4a349] to-[#8c621c] text-[8px] font-cinzel font-black text-[#26040b] shadow-[0_2px_6px_rgba(0,0,0,0.75)] transition-transform duration-300 group-hover:scale-110">
+          ✦
+        </span>
+      </span>
+
+      {/* Label pill */}
+      <span className="mt-1.5 whitespace-nowrap rounded-full border border-[#e2b865] bg-gradient-to-r from-[#200409]/95 via-[#3d0812]/95 to-[#200409]/95 px-2.5 py-0.5 text-[8px] font-cinzel font-black tracking-widest text-[#ffe2a0] uppercase shadow-[0_0_14px_rgba(226,184,101,0.5)]">
+        VIP PASS
+      </span>
+    </button>
   );
 }
 
@@ -89,6 +157,9 @@ export default function StageScene({
   // Zoom-in state for the Billboard
   const [isBillboardZoomed, setIsBillboardZoomed] = useState(false);
 
+  // Secret Santa info modal
+  const [isSantaOpen, setIsSantaOpen] = useState(false);
+
   useEffect(() => {
     const target = new Date("2026-12-28T17:00:00").getTime();
 
@@ -103,7 +174,7 @@ export default function StageScene({
 
       const days = Math.floor(diff / (1000 * 60 * 60 * 24));
       const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-      const minutes = Math.floor((diff / 1000 / 60) % 60);
+      const minutes = Math.floor((diff / (1000 / 60)) % 60);
       const seconds = Math.floor((diff / 1000) % 60);
 
       setTimeLeft({ days, hours, minutes, seconds });
@@ -153,22 +224,20 @@ export default function StageScene({
       id: "vipPass",
       title: "VIP Pass",
       subtitle: "Digital Ticket & Boarding Pass",
-      isLocked: true,
-      // unlockDate: "December 12, 2026",
+      isLocked: false,
       iconType: "ticket",
-      teaserDescription:
-        `Personalized VIP invitation issued for ${guestName || "Our guest of honour"}. Access codes unlock in Act II.`,
+      teaserDescription: `Personalized VIP invitation issued for ${guestName || "Our guest of honour"}.`,
     },
     secretSanta: {
       id: "secretSanta",
       badgeNumber: "5",
       title: "Secret Santa",
       subtitle: "Mystery Gift Mission",
-      isLocked: true,
-      // unlockDate: "December 08, 2026",
+      isLocked: false,
+      unlockDate: "Now Available",
       iconType: "santagift",
       teaserDescription:
-        "Confidential mission in progress! Budget caps and recipient reveals unlock in Act II.",
+        "Draw your mystery recipient, keep it secret and surprise them at the party.",
     },
     menuDrinks: {
       id: "menuDrinks",
@@ -176,7 +245,6 @@ export default function StageScene({
       title: "Party Agenda",
       subtitle: "Champagne Bar & Hors d'œuvres",
       isLocked: true,
-      // unlockDate: "December 18, 2026",
       iconType: "champagne",
       teaserDescription:
         "Tasting notes and signature cocktail list are undergoing sommelier curation.",
@@ -195,14 +263,10 @@ export default function StageScene({
   };
 
   const desktopLocks: { item: SecretItemData; left: number; top: number }[] = [
-    { item: features.secretSanta, left: 68, top: 65 },
-    { item: features.vipPass, left: 62, top: 88 },
     { item: features.menuDrinks, left: 81, top: 52 },
   ];
 
   const mobileLocks: { item: SecretItemData; left: number; top: number }[] = [
-    { item: features.secretSanta, left: 84, top: 78 },
-    { item: features.vipPass, left: 52, top: 84 },
     { item: features.menuDrinks, left: 88, top: 48 },
   ];
 
@@ -217,7 +281,6 @@ export default function StageScene({
 
   return (
     <div className="relative w-full h-full min-h-screen flex items-center justify-center select-none overflow-hidden bg-[#0c0106]">
-
       <div
         className="hidden md:flex relative w-full h-screen items-center justify-center overflow-hidden"
         onClick={handleDebugClick}
@@ -240,7 +303,7 @@ export default function StageScene({
           />
         ))}
 
-        {/* 1. HERO ACTIVE COUNTDOWN BILLBOARD — z-[25] so it sits above the dark overlay */}
+        {/* 1. HERO ACTIVE COUNTDOWN BILLBOARD */}
         <div
           onClick={() => setIsBillboardZoomed(true)}
           className="absolute rounded-lg cursor-zoom-in transition-all duration-300 hover:scale-[1.03] hover:shadow-[0_0_40px_rgba(226,184,101,0.7)] p-1.5"
@@ -250,26 +313,28 @@ export default function StageScene({
             width: "34.8%",
             height: "32%",
             zIndex: 25,
-            background: "radial-gradient(ellipse at 50% 50%, rgba(24, 4, 10, 0.95) 0%, rgba(10, 1, 4, 0.98) 100%)",
-            boxShadow: "inset 0 0 25px rgba(0,0,0,0.9), 0 0 30px rgba(226,184,101,0.3)",
+            background:
+              "radial-gradient(ellipse at 50% 50%, rgba(24, 4, 10, 0.95) 0%, rgba(10, 1, 4, 0.98) 100%)",
+            boxShadow:
+              "inset 0 0 25px rgba(0,0,0,0.9), 0 0 30px rgba(226,184,101,0.3)",
           }}
           title=""
         >
           <CountdownBillboard />
         </div>
 
-        {/* 2. AVAILABLE FEATURE: DRESS CODE & CONCEPT ON THE CAMERA — z-[25] above dark overlay */}
+        {/* 2. AVAILABLE FEATURE: DRESS CODE & CONCEPT */}
         <div
           onClick={() => onItemClick(features.dressCode)}
           className="absolute cursor-pointer group"
           style={{ left: "10%", top: "88%", width: "12%", height: "20%", zIndex: 25 }}
           title="Click to view Dress Code & Party Concept"
         >
-          {/* Soft hover glow halo */}
           <div className="absolute inset-0 rounded-full bg-[#e2b865]/0 filter blur-lg group-hover:bg-[#e2b865]/20 transition-colors pointer-events-none" />
-
-          {/* Golden Badge: DRESS CODE & CONCEPT */}
-          <div className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap" style={{ zIndex: 30 }}>
+          <div
+            className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap"
+            style={{ zIndex: 30 }}
+          >
             <div className="px-3 py-1 rounded-full border-2 border-[#e2b865] bg-gradient-to-r from-[#200409]/95 via-[#3d0812]/95 to-[#200409]/95 text-[#ffe2a0] shadow-[0_0_20px_rgba(226,184,101,0.6)] flex items-center gap-1.5 transition-transform group-hover:scale-105">
               <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
               <span className="text-[9px] font-cinzel font-black tracking-widest uppercase">
@@ -279,7 +344,7 @@ export default function StageScene({
           </div>
         </div>
 
-        {/* 3. AVAILABLE FEATURE: VOTE NOW ON THE OSCAR STATUE — z-[25] above dark overlay */}
+        {/* 3. AVAILABLE FEATURE: VOTE NOW */}
         <div
           onClick={() => onItemClick(features.voteNow)}
           className="absolute cursor-pointer group"
@@ -287,7 +352,10 @@ export default function StageScene({
           title="Click to view Nominations & Vote Now"
         >
           <div className="absolute inset-0 rounded-full bg-[#e2b865]/0 filter blur-xl group-hover:bg-[#e2b865]/25 transition-colors pointer-events-none" />
-          <div className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap" style={{ zIndex: 30 }}>
+          <div
+            className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap"
+            style={{ zIndex: 30 }}
+          >
             <div className="px-3 py-1 rounded-full border-2 border-[#e2b865] bg-gradient-to-r from-[#200409]/95 via-[#3d0812]/95 to-[#200409]/95 text-[#ffe2a0] shadow-[0_0_20px_rgba(226,184,101,0.6)] flex items-center gap-1.5 transition-transform group-hover:scale-105">
               <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
               <span className="text-[9px] font-cinzel font-black tracking-widest uppercase">
@@ -297,7 +365,7 @@ export default function StageScene({
           </div>
         </div>
 
-        {/* 4. AVAILABLE FEATURE: PARTY PLAYLIST ON GRAMOPHONE & DJ DECK — z-[25] above dark overlay */}
+        {/* 4. AVAILABLE FEATURE: PARTY PLAYLIST */}
         <div
           onClick={() => onItemClick(features.partyPlaylist)}
           className="absolute cursor-pointer group"
@@ -305,7 +373,10 @@ export default function StageScene({
           title="Click to open Party Playlist & Vote W / L"
         >
           <div className="absolute inset-0 rounded-full bg-[#e2b865]/0 filter blur-xl group-hover:bg-[#e2b865]/25 transition-colors pointer-events-none" />
-          <div className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap" style={{ zIndex: 30 }}>
+          <div
+            className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap"
+            style={{ zIndex: 30 }}
+          >
             <div className="px-3 py-1 rounded-full border-2 border-[#e2b865] bg-gradient-to-r from-[#200409]/95 via-[#3d0812]/95 to-[#200409]/95 text-[#ffe2a0] shadow-[0_0_20px_rgba(226,184,101,0.6)] flex items-center gap-1.5 transition-transform group-hover:scale-105">
               <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
               <span className="text-[9px] font-cinzel font-black tracking-widest uppercase">
@@ -313,6 +384,35 @@ export default function StageScene({
               </span>
             </div>
           </div>
+        </div>
+
+        {/* 5. AVAILABLE FEATURE: SECRET SANTA */}
+        <div
+          onClick={() => setIsSantaOpen(true)}
+          className="absolute cursor-pointer group"
+          style={{ left: "63%", top: "58%", width: "10%", height: "14%", zIndex: 25 }}
+          title="Click to open Secret Santa"
+        >
+          <div className="absolute inset-0 rounded-full bg-[#e2b865]/0 filter blur-xl group-hover:bg-[#e2b865]/25 transition-colors pointer-events-none" />
+          <div
+            className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap"
+            style={{ zIndex: 30 }}
+          >
+            <div className="px-3 py-1 rounded-full border-2 border-[#e2b865] bg-gradient-to-r from-[#200409]/95 via-[#3d0812]/95 to-[#200409]/95 text-[#ffe2a0] shadow-[0_0_20px_rgba(226,184,101,0.6)] flex items-center gap-1.5 transition-transform group-hover:scale-105">
+              <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
+              <span className="text-[9px] font-cinzel font-black tracking-widest uppercase">
+                ✦ SECRET SANTA ✦
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* 6. AVAILABLE FEATURE: VIP PASS ENVELOPE BUTTON */}
+        <div
+          className="absolute -translate-x-1/2 -translate-y-1/2"
+          style={{ left: "62.5%", top: "86%", zIndex: 26 }}
+        >
+          <EnvelopeVipButton onClick={() => onItemClick(features.vipPass)} />
         </div>
       </div>
 
@@ -325,7 +425,7 @@ export default function StageScene({
           className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none select-none"
         />
 
-        {/* LOCKED FEATURES (mobile) — visible, non-clickable */}
+        {/* LOCKED FEATURES (mobile) */}
         {mobileLocks.map(({ item, left, top }) => (
           <LockedHotspot
             key={`mobile-lock-${item.id}`}
@@ -336,7 +436,7 @@ export default function StageScene({
           />
         ))}
 
-        {/* 1. MOBILE HERO BILLBOARD (Tap to Zoom In) — z-[25] above dark overlay */}
+        {/* 1. MOBILE HERO BILLBOARD */}
         <div
           onClick={() => setIsBillboardZoomed(true)}
           className="absolute rounded-lg cursor-zoom-in active:scale-95 transition-transform"
@@ -352,7 +452,7 @@ export default function StageScene({
           <CountdownBillboard />
         </div>
 
-        {/* 2. MOBILE DRESS CODE ON THE CAMERA — z-[25] above dark overlay */}
+        {/* 2. MOBILE DRESS CODE */}
         <button
           onClick={() => onItemClick(features.dressCode)}
           className="absolute cursor-pointer"
@@ -363,7 +463,7 @@ export default function StageScene({
           </span>
         </button>
 
-        {/* 3. MOBILE VOTE NOW ON THE OSCAR STATUE — z-[25] above dark overlay */}
+        {/* 3. MOBILE VOTE NOW */}
         <button
           onClick={() => onItemClick(features.voteNow)}
           className="absolute cursor-pointer flex items-start justify-center"
@@ -374,7 +474,7 @@ export default function StageScene({
           </span>
         </button>
 
-        {/* 4. MOBILE PARTY PLAYLIST — z-[25] above dark overlay */}
+        {/* 4. MOBILE PARTY PLAYLIST */}
         <button
           onClick={() => onItemClick(features.partyPlaylist)}
           className="absolute cursor-pointer flex flex-col items-center justify-center gap-1"
@@ -387,9 +487,34 @@ export default function StageScene({
             ✦ PLAYLIST ✦
           </span>
         </button>
+
+        {/* 5. MOBILE SECRET SANTA */}
+        <button
+          onClick={() => setIsSantaOpen(true)}
+          className="absolute cursor-pointer flex items-center justify-center"
+          style={{ left: "72%", top: "72%", width: "24%", height: "12%", zIndex: 25 }}
+        >
+          <span className="px-2.5 py-1 rounded-full bg-gradient-to-r from-[#200409] to-[#3d0812] border-2 border-[#e2b865] text-[8px] text-[#ffe2a0] font-cinzel font-black whitespace-nowrap shadow-[0_0_15px_rgba(226,184,101,0.6)]">
+            ✦ SECRET SANTA ✦
+          </span>
+        </button>
+
+        {/* 6. MOBILE VIP PASS ENVELOPE BUTTON */}
+        <div
+          className="absolute -translate-x-1/2 -translate-y-1/2"
+          style={{ left: "50%", top: "88%", zIndex: 26 }}
+        >
+          <EnvelopeVipButton
+            compact
+            onClick={() => onItemClick(features.vipPass)}
+          />
+        </div>
       </div>
 
-      {/* 4. CINEMATIC ZOOMED-IN BILLBOARD (BIG ON THE CENTER) */}
+      {/* SECRET SANTA INFO MODAL */}
+      <SecretSantaModal isOpen={isSantaOpen} onClose={() => setIsSantaOpen(false)} />
+
+      {/* 4. CINEMATIC ZOOMED-IN BILLBOARD */}
       {isBillboardZoomed && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-lg animate-fadeIn cursor-zoom-out"
@@ -399,7 +524,6 @@ export default function StageScene({
             className="relative w-full max-w-2xl rounded-3xl p-6 sm:p-10 bg-gradient-to-b from-[#24050d] via-[#120206] to-[#080103] border-3 border-[#e2b865] shadow-[0_0_80px_rgba(226,184,101,0.5),0_30px_90px_rgba(0,0,0,0.98)] cursor-default text-center animate-scaleUp overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Close / Zoom Out Button */}
             <button
               onClick={() => setIsBillboardZoomed(false)}
               className="absolute top-4 right-4 w-9 h-9 rounded-full border border-[#e2b865]/60 bg-black/70 text-[#e2b865] hover:text-white hover:border-[#e2b865] flex items-center justify-center transition-colors cursor-pointer text-sm font-bold shadow-lg"
@@ -420,7 +544,8 @@ export default function StageScene({
                 letterSpacing: "0.02em",
                 textTransform: "none",
                 whiteSpace: "nowrap",
-                background: "linear-gradient(180deg, #fff2c6 0%, #e5be70 55%, #b5893e 100%)",
+                background:
+                  "linear-gradient(180deg, #fff2c6 0%, #e5be70 55%, #b5893e 100%)",
                 WebkitBackgroundClip: "text",
                 WebkitTextFillColor: "transparent",
                 WebkitTextStroke: "0.6px #e5be70",
@@ -433,7 +558,6 @@ export default function StageScene({
               New Year Party 2026
             </p>
 
-            {/* Chasing Light Bulbs Strip */}
             <div className="w-full py-1.5 px-4 mb-6 rounded-full bg-black/60 border border-[#e2b865]/40 flex justify-between items-center shadow-inner">
               {[...Array(20)].map((_, i) => (
                 <div
@@ -444,12 +568,10 @@ export default function StageScene({
               ))}
             </div>
 
-            {/* GIANT LIVE COUNTDOWN DISPLAY */}
             <div className="my-6 p-4 sm:p-6 rounded-2xl bg-gradient-to-b from-[#180309] to-[#0c0106] border-2 border-[#e2b865]/50 shadow-inner">
               <div className="flex items-center justify-center gap-2 sm:gap-4 text-3xl sm:text-5xl md:text-6xl font-cinzel font-black text-[#ffe2a0] drop-shadow-[0_0_20px_rgba(255,226,160,0.7)]">
                 <span className="text-[#e2b865] text-xl sm:text-3xl mr-1">—</span>
 
-                {/* Days */}
                 <div className="flex flex-col items-center">
                   <span>{timeLeft.days}</span>
                   <span className="text-[10px] sm:text-xs font-sans-clean font-semibold tracking-[0.2em] text-[#cdb9a0] -mt-1 uppercase">
@@ -459,7 +581,6 @@ export default function StageScene({
 
                 <span className="text-[#e2b865] text-2xl sm:text-4xl -mt-4">:</span>
 
-                {/* Hours */}
                 <div className="flex flex-col items-center">
                   <span>{padZero(timeLeft.hours)}</span>
                   <span className="text-[10px] sm:text-xs font-sans-clean font-semibold tracking-[0.2em] text-[#cdb9a0] -mt-1 uppercase">
@@ -469,7 +590,6 @@ export default function StageScene({
 
                 <span className="text-[#e2b865] text-2xl sm:text-4xl -mt-4">:</span>
 
-                {/* Minutes */}
                 <div className="flex flex-col items-center">
                   <span>{padZero(timeLeft.minutes)}</span>
                   <span className="text-[10px] sm:text-xs font-sans-clean font-semibold tracking-[0.2em] text-[#cdb9a0] -mt-1 uppercase">
@@ -479,7 +599,6 @@ export default function StageScene({
 
                 <span className="text-[#e2b865] text-2xl sm:text-4xl -mt-4">:</span>
 
-                {/* Seconds */}
                 <div className="flex flex-col items-center">
                   <span className="text-[#fff0ba]">{padZero(timeLeft.seconds)}</span>
                   <span className="text-[10px] sm:text-xs font-sans-clean font-semibold tracking-[0.2em] text-[#cdb9a0] -mt-1 uppercase">
@@ -491,7 +610,6 @@ export default function StageScene({
               </div>
             </div>
 
-            {/* Event Details & Action Buttons */}
             <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-cinzel text-[#e2b865] mb-4">
               <span className="opacity-40">•</span>
               <span className="tracking-wider">28 DECEMBER 2026, 17:00</span>

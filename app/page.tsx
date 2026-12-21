@@ -9,6 +9,7 @@ import TeaserModal from "@/components/TeaserModal";
 import VenueMapModal from "@/components/VenueMapModal";
 import VoteNowModal from "@/components/VoteNowModal";
 import PartyPlaylistModal from "@/components/PartyPlaylistModal";
+import Invitation from "@/components/Invitation";
 
 export default function Home() {
   const [curtainsOpen, setCurtainsOpen] = useState(false);
@@ -56,13 +57,29 @@ export default function Home() {
         item={
           selectedItem &&
           selectedItem.id !== "voteNow" &&
-          selectedItem.id !== "partyPlaylist"
+          selectedItem.id !== "partyPlaylist" &&
+          selectedItem.id !== "vipPass"
             ? selectedItem
             : null
         }
         onClose={() => setSelectedItem(null)}
         isFirstReleaseMode={isFirstReleaseMode}
       />
+
+      {/* VIP Pass Interactive Invitation */}
+      {selectedItem?.id === "vipPass" && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-[#0c0106] animate-fadeIn">
+          <button
+            type="button"
+            onClick={() => setSelectedItem(null)}
+            aria-label="Close VIP Invitation"
+            className="fixed top-4 right-4 z-[60] px-3.5 py-1.5 rounded-full border border-[#e2b865]/60 bg-black/75 text-[#ffe2a0] hover:text-white hover:border-[#e2b865] font-cinzel font-bold text-xs tracking-wider uppercase shadow-lg cursor-pointer backdrop-blur-md transition-colors"
+          >
+            ✕ Stage
+          </button>
+          <Invitation />
+        </div>
+      )}
 
       {/* Vote Now Nominations & Outlook Forms Modal */}
       <VoteNowModal

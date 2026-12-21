@@ -290,6 +290,20 @@ export default function InteractiveSpotlight({ stageRef }: InteractiveSpotlightP
           isMobile ? sw * 0.17 : sw * 0.092,
           isMobile ? sh * 0.085 : sh * 0.155
         );
+        // VIP Pass (Invitation table / red carpet)
+        staticHole(
+          isMobile ? sw * 0.5 : sw * 0.625,
+          isMobile ? sh * 0.835 : sh * 0.9,
+          isMobile ? sw * 0.14 : sw * 0.078,
+          isMobile ? sh * 0.085 : sh * 0.11
+        );
+        // Secret Santa (Clapperboard & wax-sealed envelope table)
+        staticHole(
+          isMobile ? sw * 0.83 : sw * 0.68,
+          isMobile ? sh * 0.73 : sh * 0.64,
+          isMobile ? sw * 0.14 : sw * 0.068,
+          isMobile ? sh * 0.1 : sh * 0.105
+        );
         sctx.globalCompositeOperation = "source-over";
       }
       staticCoverRef.current = sc;
@@ -381,6 +395,16 @@ export default function InteractiveSpotlight({ stageRef }: InteractiveSpotlightP
     y: isMobileView ? dims.h * 0.885 : dims.h * 0.64,
     originX: isMobileView ? dims.w * 0.88 : dims.w * 0.96,
   };
+  const vipTarget = {
+    x: isMobileView ? dims.w * 0.5 : dims.w * 0.625,
+    y: isMobileView ? dims.h * 0.835 : dims.h * 0.9,
+    originX: isMobileView ? dims.w * 0.5 : dims.w * 0.68,
+  };
+  const santaTarget = {
+    x: isMobileView ? dims.w * 0.83 : dims.w * 0.68,
+    y: isMobileView ? dims.h * 0.73 : dims.h * 0.64,
+    originX: isMobileView ? dims.w * 0.9 : dims.w * 0.72,
+  };
 
   return (
     <div
@@ -428,6 +452,18 @@ export default function InteractiveSpotlight({ stageRef }: InteractiveSpotlightP
             fill={`url(#${uid}-fixed-beam)`}
             filter={`url(#${uid}-fixed-blur)`}
           />
+          {/* Spotlight shaft on VIP Pass */}
+          <polygon
+            points={`${vipTarget.originX - 20},0 ${vipTarget.originX + 20},0 ${vipTarget.x + (isMobileView ? 54 : 85)},${vipTarget.y + (isMobileView ? 40 : 75)} ${vipTarget.x - (isMobileView ? 54 : 85)},${vipTarget.y + (isMobileView ? 40 : 75)}`}
+            fill={`url(#${uid}-fixed-beam)`}
+            filter={`url(#${uid}-fixed-blur)`}
+          />
+          {/* Spotlight shaft on Secret Santa */}
+          <polygon
+            points={`${santaTarget.originX - 20},0 ${santaTarget.originX + 20},0 ${santaTarget.x + (isMobileView ? 52 : 76)},${santaTarget.y + (isMobileView ? 42 : 72)} ${santaTarget.x - (isMobileView ? 52 : 76)},${santaTarget.y + (isMobileView ? 42 : 72)}`}
+            fill={`url(#${uid}-fixed-beam)`}
+            filter={`url(#${uid}-fixed-blur)`}
+          />
         </svg>
 
         {/* Warm floor/object spotlight pool on Oscar Statue */}
@@ -454,6 +490,38 @@ export default function InteractiveSpotlight({ stageRef }: InteractiveSpotlightP
             top: `${playlistTarget.y}px`,
             width: isMobileView ? "160px" : "260px",
             height: isMobileView ? "110px" : "220px",
+            transform: "translate(-50%, -50%)",
+            background:
+              "radial-gradient(ellipse at 50% 50%, rgba(255, 236, 175, 0.26) 0%, rgba(255, 200, 100, 0.12) 48%, transparent 78%)",
+            filter: "blur(14px)",
+            mixBlendMode: "screen",
+          }}
+        />
+
+        {/* Warm floor/object spotlight pool on VIP Pass */}
+        <div
+          className="absolute rounded-full pointer-events-none"
+          style={{
+            left: `${vipTarget.x}px`,
+            top: `${vipTarget.y}px`,
+            width: isMobileView ? "140px" : "210px",
+            height: isMobileView ? "100px" : "150px",
+            transform: "translate(-50%, -50%)",
+            background:
+              "radial-gradient(ellipse at 50% 50%, rgba(255, 236, 175, 0.24) 0%, rgba(255, 200, 100, 0.11) 48%, transparent 78%)",
+            filter: "blur(14px)",
+            mixBlendMode: "screen",
+          }}
+        />
+
+        {/* Warm floor/object spotlight pool on Secret Santa */}
+        <div
+          className="absolute rounded-full pointer-events-none"
+          style={{
+            left: `${santaTarget.x}px`,
+            top: `${santaTarget.y}px`,
+            width: isMobileView ? "140px" : "190px",
+            height: isMobileView ? "110px" : "160px",
             transform: "translate(-50%, -50%)",
             background:
               "radial-gradient(ellipse at 50% 50%, rgba(255, 236, 175, 0.26) 0%, rgba(255, 200, 100, 0.12) 48%, transparent 78%)",

@@ -3,7 +3,33 @@ import path from "path";
 import { getSupabaseAdmin, isSupabaseConfigured } from "./supabaseServer";
 
 export type VoteChoice = "W" | "L";
+export type PlaylistSort = "top" | "recent";
 export const MAX_LOSSES = 15;
+
+export interface PlaylistQueryOptions {
+  sort?: PlaylistSort;
+  limit?: number;
+}
+
+function sortAndLimitSongs(
+  songs: PublicPlaylistSong[],
+  options?: PlaylistQueryOptions
+): PublicPlaylistSong[] {
+  const sort = options?.sort ?? "top";
+  const sorted = [...songs].sort((a, b) => {
+    if (sort === "recent") {
+      return b.createdAt - a.createdAt;
+    }
+    if (b.score !== a.score) return b.score - a.score;
+    if (b.wins !== a.wins) return b.wins - a.wins;
+    return b.createdAt - a.createdAt;
+  });
+
+  if (options?.limit && options.limit > 0) {
+    return sorted.slice(0, options.limit);
+  }
+  return sorted;
+}
 
 export interface PlaylistSong {
   id: string;
@@ -68,7 +94,8 @@ interface VoteRow {
 }
 
 async function getSupabasePlaylist(
-  voterId?: string | null
+  voterId?: string | null,
+  options?: PlaylistQueryOptions
 ): Promise<PublicPlaylistSong[]> {
   const supabase = getSupabaseAdmin();
 
@@ -108,29 +135,33 @@ async function getSupabasePlaylist(
     }
   }
 
-  return ((songsRes.data || []) as SongRow[]).map((row) => {
-    const counts = votesBySong.get(row.id) || {
-      wins: 0,
-      losses: 0,
-      myVote: null,
-    };
-    return {
-      id: row.id,
-      externalId: row.external_id,
-      title: row.title,
-      artist: row.artist,
-      album: row.album || "",
-      artworkUrl: row.artwork_url || "",
-      previewUrl: row.preview_url || "",
-      durationMs: row.duration_ms || 0,
-      addedBy: row.added_by || "Guest",
-      createdAt: new Date(row.created_at).getTime() || Date.now(),
-      wins: counts.wins,
-      losses: counts.losses,
-      score: counts.wins - counts.losses,
-      myVote: counts.myVote,
-    };
-  }).filter((s) => s.losses < MAX_LOSSES);
+  const mapped = ((songsRes.data || []) as SongRow[])
+    .map((row) => {
+      const counts = votesBySong.get(row.id) || {
+        wins: 0,
+        losses: 0,
+        myVote: null,
+      };
+      return {
+        id: row.id,
+        externalId: row.external_id,
+        title: row.title,
+        artist: row.artist,
+        album: row.album || "",
+        artworkUrl: row.artwork_url || "",
+        previewUrl: row.preview_url || "",
+        durationMs: row.duration_ms || 0,
+        addedBy: row.added_by || "Guest",
+        createdAt: new Date(row.created_at).getTime() || Date.now(),
+        wins: counts.wins,
+        losses: counts.losses,
+        score: counts.wins - counts.losses,
+        myVote: counts.myVote,
+      };
+    })
+    .filter((s) => s.losses < MAX_LOSSES);
+
+  return sortAndLimitSongs(mapped, options);
 }
 
 async function addSongToSupabase(
@@ -210,16 +241,21 @@ async function addSongToSupabase(
   };
 }
 
+export interface VoteResult {
+  songs: PublicPlaylistSong[];
+  removedSong: { id: string; title: string } | null;
+}
+
 async function voteOnSupabaseSong(
   songId: string,
   voterId: string,
   choice: VoteChoice
-): Promise<PublicPlaylistSong[] | null> {
+): Promise<VoteResult | null> {
   const supabase = getSupabaseAdmin();
 
   const { data: songRow, error: songErr } = await supabase
     .from("playlist_songs")
-    .select("id")
+    .select("id, title")
     .eq("id", songId)
     .maybeSingle();
 
@@ -273,6 +309,8 @@ async function voteOnSupabaseSong(
     throw new Error(`Supabase loss count failed: ${lossErr.message}`);
   }
 
+  let removedSong: { id: string; title: string } | null = null;
+
   if ((lossCount ?? 0) >= MAX_LOSSES) {
     const { error: votesDelErr } = await supabase
       .from("playlist_votes")
@@ -289,9 +327,14 @@ async function voteOnSupabaseSong(
     if (songDelErr) {
       throw new Error(`Supabase song delete failed: ${songDelErr.message}`);
     }
+
+    removedSong = { id: songRow.id, title: songRow.title };
   }
 
-  return getSupabasePlaylist(voterId);
+  return {
+    songs: await getSupabasePlaylist(voterId),
+    removedSong,
+  };
 }
 const DATA_FILE = path.join(process.cwd(), ".data", "playlist.json");
 
@@ -375,43 +418,56 @@ async function persistLocalStore(songs: PlaylistSong[]): Promise<void> {
 
 function toPublicSongs(
   songs: PlaylistSong[],
-  voterId?: string | null
+  voterId?: string | null,
+  options?: PlaylistQueryOptions
 ): PublicPlaylistSong[] {
-  return songs.map((song) => {
-    let wins = 0;
-    let losses = 0;
-    for (const v of Object.values(song.votes)) {
-      if (v === "W") wins += 1;
-      else if (v === "L") losses += 1;
-    }
-    const myVote = voterId && song.votes[voterId] ? song.votes[voterId] : null;
-    return {
-      id: song.id,
-      externalId: song.externalId,
-      title: song.title,
-      artist: song.artist,
-      album: song.album,
-      artworkUrl: song.artworkUrl,
-      previewUrl: song.previewUrl,
-      durationMs: song.durationMs,
-      addedBy: song.addedBy,
-      createdAt: song.createdAt,
-      wins,
-      losses,
-      score: wins - losses,
-      myVote,
-    };
-  });
+  const mapped = songs
+    .map((song) => {
+      let wins = 0;
+      let losses = 0;
+      for (const v of Object.values(song.votes)) {
+        if (v === "W") wins += 1;
+        else if (v === "L") losses += 1;
+      }
+      const myVote = voterId && song.votes[voterId] ? song.votes[voterId] : null;
+      return {
+        id: song.id,
+        externalId: song.externalId,
+        title: song.title,
+        artist: song.artist,
+        album: song.album,
+        artworkUrl: song.artworkUrl,
+        previewUrl: song.previewUrl,
+        durationMs: song.durationMs,
+        addedBy: song.addedBy,
+        createdAt: song.createdAt,
+        wins,
+        losses,
+        score: wins - losses,
+        myVote,
+      };
+    })
+    .filter((s) => s.losses < MAX_LOSSES);
+
+  return sortAndLimitSongs(mapped, options);
 }
 
 export async function getPlaylist(
-  voterId?: string | null
+  voterId?: string | null,
+  options?: PlaylistQueryOptions
 ): Promise<PublicPlaylistSong[]> {
   if (isSupabaseConfigured()) {
-    return getSupabasePlaylist(voterId);
+    return getSupabasePlaylist(voterId, options);
   }
   const songs = await loadLocalStore();
-  return toPublicSongs(songs, voterId);
+  return toPublicSongs(songs, voterId, options);
+}
+
+export async function getTopPlaylistSongs(
+  voterId?: string | null,
+  limit = 10
+): Promise<PublicPlaylistSong[]> {
+  return getPlaylist(voterId, { sort: "top", limit });
 }
 
 export async function addSongToPlaylist(
@@ -474,15 +530,16 @@ export async function voteOnSong(
   songId: string,
   voterId: string,
   choice: VoteChoice
-): Promise<PublicPlaylistSong[] | null> {
+): Promise<VoteResult | null> {
   if (isSupabaseConfigured()) {
     return voteOnSupabaseSong(songId, voterId, choice);
   }
 
   const songs = await loadLocalStore();
-  const target = songs.find((s) => s.id === songId);
-  if (!target) return null;
+  const idx = songs.findIndex((s) => s.id === songId);
+  if (idx === -1) return null;
 
+  const target = songs[idx];
   const current = target.votes[voterId];
   if (current === choice) {
     delete target.votes[voterId];
@@ -490,6 +547,16 @@ export async function voteOnSong(
     target.votes[voterId] = choice;
   }
 
+  const lossCount = Object.values(target.votes).filter((v) => v === "L").length;
+  let removedSong: { id: string; title: string } | null = null;
+  if (lossCount >= MAX_LOSSES) {
+    removedSong = { id: target.id, title: target.title };
+    songs.splice(idx, 1);
+  }
+
   await persistLocalStore(songs);
-  return toPublicSongs(songs, voterId);
+  return {
+    songs: toPublicSongs(songs, voterId),
+    removedSong,
+  };
 }
