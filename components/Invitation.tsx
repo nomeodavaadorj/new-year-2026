@@ -1629,7 +1629,7 @@ export default function App() {
                                             <circle cx="12" cy="12" r="4.2" />
                                             <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
                                         </svg>
-                                        <span>{sharingStory ? "Preparing..." : "Share to IG Story"}</span>
+                                        <span>{sharingStory ? "Preparing..." : "Share/Download"}</span>
                                     </button>
                                     <button
                                         onClick={handleReset}
