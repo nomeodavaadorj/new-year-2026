@@ -304,6 +304,13 @@ export default function InteractiveSpotlight({ stageRef }: InteractiveSpotlightP
           isMobile ? sw * 0.14 : sw * 0.068,
           isMobile ? sh * 0.1 : sh * 0.105
         );
+        // Party Agenda (Champagne Tower Cart)
+        staticHole(
+          isMobile ? sw * 0.86 : sw * 0.79,
+          isMobile ? sh * 0.55 : sh * 0.52,
+          isMobile ? sw * 0.13 : sw * 0.08,
+          isMobile ? sh * 0.13 : sh * 0.16
+        );
         sctx.globalCompositeOperation = "source-over";
       }
       staticCoverRef.current = sc;
@@ -405,6 +412,11 @@ export default function InteractiveSpotlight({ stageRef }: InteractiveSpotlightP
     y: isMobileView ? dims.h * 0.73 : dims.h * 0.64,
     originX: isMobileView ? dims.w * 0.9 : dims.w * 0.72,
   };
+  const agendaTarget = {
+    x: isMobileView ? dims.w * 0.86 : dims.w * 0.79,
+    y: isMobileView ? dims.h * 0.55 : dims.h * 0.52,
+    originX: isMobileView ? dims.w * 0.92 : dims.w * 0.84,
+  };
 
   return (
     <div
@@ -461,6 +473,12 @@ export default function InteractiveSpotlight({ stageRef }: InteractiveSpotlightP
           {/* Spotlight shaft on Secret Santa */}
           <polygon
             points={`${santaTarget.originX - 20},0 ${santaTarget.originX + 20},0 ${santaTarget.x + (isMobileView ? 52 : 76)},${santaTarget.y + (isMobileView ? 42 : 72)} ${santaTarget.x - (isMobileView ? 52 : 76)},${santaTarget.y + (isMobileView ? 42 : 72)}`}
+            fill={`url(#${uid}-fixed-beam)`}
+            filter={`url(#${uid}-fixed-blur)`}
+          />
+          {/* Spotlight shaft on Party Agenda */}
+          <polygon
+            points={`${agendaTarget.originX - 20},0 ${agendaTarget.originX + 20},0 ${agendaTarget.x + (isMobileView ? 52 : 84)},${agendaTarget.y + (isMobileView ? 55 : 95)} ${agendaTarget.x - (isMobileView ? 52 : 84)},${agendaTarget.y + (isMobileView ? 55 : 95)}`}
             fill={`url(#${uid}-fixed-beam)`}
             filter={`url(#${uid}-fixed-blur)`}
           />
@@ -522,6 +540,22 @@ export default function InteractiveSpotlight({ stageRef }: InteractiveSpotlightP
             top: `${santaTarget.y}px`,
             width: isMobileView ? "140px" : "190px",
             height: isMobileView ? "110px" : "160px",
+            transform: "translate(-50%, -50%)",
+            background:
+              "radial-gradient(ellipse at 50% 50%, rgba(255, 236, 175, 0.26) 0%, rgba(255, 200, 100, 0.12) 48%, transparent 78%)",
+            filter: "blur(14px)",
+            mixBlendMode: "screen",
+          }}
+        />
+
+        {/* Warm floor/object spotlight pool on Party Agenda */}
+        <div
+          className="absolute rounded-full pointer-events-none"
+          style={{
+            left: `${agendaTarget.x}px`,
+            top: `${agendaTarget.y}px`,
+            width: isMobileView ? "140px" : "220px",
+            height: isMobileView ? "140px" : "240px",
             transform: "translate(-50%, -50%)",
             background:
               "radial-gradient(ellipse at 50% 50%, rgba(255, 236, 175, 0.26) 0%, rgba(255, 200, 100, 0.12) 48%, transparent 78%)",

@@ -9,6 +9,7 @@ import TeaserModal from "@/components/TeaserModal";
 import VenueMapModal from "@/components/VenueMapModal";
 import VoteNowModal from "@/components/VoteNowModal";
 import PartyPlaylistModal from "@/components/PartyPlaylistModal";
+import PartyAgendaModal from "@/components/PartyAgendaModal";
 import Invitation from "@/components/Invitation";
 
 export default function Home() {
@@ -58,12 +59,19 @@ export default function Home() {
           selectedItem &&
           selectedItem.id !== "voteNow" &&
           selectedItem.id !== "partyPlaylist" &&
-          selectedItem.id !== "vipPass"
+          selectedItem.id !== "vipPass" &&
+          selectedItem.id !== "menuDrinks"
             ? selectedItem
             : null
         }
         onClose={() => setSelectedItem(null)}
         isFirstReleaseMode={isFirstReleaseMode}
+      />
+
+      {/* Party Agenda & Seating Plan Modal */}
+      <PartyAgendaModal
+        isOpen={selectedItem?.id === "menuDrinks"}
+        onClose={() => setSelectedItem(null)}
       />
 
       {/* VIP Pass Interactive Invitation */}

@@ -243,11 +243,12 @@ export default function StageScene({
       id: "menuDrinks",
       badgeNumber: "4",
       title: "Party Agenda",
-      subtitle: "Champagne Bar & Hors d'œuvres",
-      isLocked: true,
+      subtitle: "Schedule & Seating Plan",
+      isLocked: false,
+      unlockDate: "Now Available",
       iconType: "champagne",
       teaserDescription:
-        "Tasting notes and signature cocktail list are undergoing sommelier curation.",
+        "View the full evening schedule and interactive seating plan for Maison Rouge.",
     },
     partyPlaylist: {
       id: "partyPlaylist",
@@ -262,13 +263,9 @@ export default function StageScene({
     },
   };
 
-  const desktopLocks: { item: SecretItemData; left: number; top: number }[] = [
-    { item: features.menuDrinks, left: 81, top: 52 },
-  ];
+  const desktopLocks: { item: SecretItemData; left: number; top: number }[] = [];
 
-  const mobileLocks: { item: SecretItemData; left: number; top: number }[] = [
-    { item: features.menuDrinks, left: 88, top: 48 },
-  ];
+  const mobileLocks: { item: SecretItemData; left: number; top: number }[] = [];
 
   // Debug helper: logs the clicked spot as percentages
   const handleDebugClick = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -414,6 +411,27 @@ export default function StageScene({
         >
           <EnvelopeVipButton onClick={() => onItemClick(features.vipPass)} />
         </div>
+
+        {/* 7. AVAILABLE FEATURE: PARTY AGENDA ON CHAMPAGNE TOWER */}
+        <div
+          onClick={() => onItemClick(features.menuDrinks)}
+          className="absolute cursor-pointer group"
+          style={{ left: "74%", top: "42%", width: "11%", height: "25%", zIndex: 25 }}
+          title="Click to view Party Agenda & Seating Plan"
+        >
+          <div className="absolute inset-0 rounded-full bg-[#e2b865]/0 filter blur-xl group-hover:bg-[#e2b865]/25 transition-colors pointer-events-none" />
+          <div
+            className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap"
+            style={{ zIndex: 30 }}
+          >
+            <div className="px-3 py-1 rounded-full border-2 border-[#e2b865] bg-gradient-to-r from-[#200409]/95 via-[#3d0812]/95 to-[#200409]/95 text-[#ffe2a0] shadow-[0_0_20px_rgba(226,184,101,0.6)] flex items-center gap-1.5 transition-transform group-hover:scale-105">
+              <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
+              <span className="text-[9px] font-cinzel font-black tracking-widest uppercase">
+                ✦ PARTY AGENDA ✦
+              </span>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div className="md:hidden relative w-full h-screen overflow-hidden flex items-center justify-center">
@@ -509,6 +527,17 @@ export default function StageScene({
             onClick={() => onItemClick(features.vipPass)}
           />
         </div>
+
+        {/* 7. MOBILE PARTY AGENDA ON CHAMPAGNE TOWER */}
+        <button
+          onClick={() => onItemClick(features.menuDrinks)}
+          className="absolute cursor-pointer flex items-start justify-center"
+          style={{ left: "72%", top: "45%", width: "26%", height: "20%", zIndex: 25 }}
+        >
+          <span className="-mt-2 px-2 py-1 rounded-full bg-gradient-to-r from-[#200409] to-[#3d0812] border-2 border-[#e2b865] text-[8px] text-[#ffe2a0] font-cinzel font-black whitespace-nowrap shadow-[0_0_15px_rgba(226,184,101,0.6)]">
+            ✦ PARTY AGENDA ✦
+          </span>
+        </button>
       </div>
 
       {/* SECRET SANTA INFO MODAL */}
